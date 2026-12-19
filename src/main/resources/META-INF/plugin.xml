@@ -123,6 +123,11 @@
                 class="com.bowiesolutions.weaudit.editor.ThemeChangeListener"
                 topic="com.intellij.ide.ui.LafManagerListener"/>
 
+        <!-- Rebuild highlights immediately after settings change (colors, color mode) -->
+        <listener
+                class="com.bowiesolutions.weaudit.editor.SettingsChangeListener"
+                topic="com.bowiesolutions.weaudit.settings.WeAuditSettingsListener"/>
+
         <!-- Reload co-auditor .weaudit files when they change on disk -->
         <listener
                 class="com.bowiesolutions.weaudit.integration.WeAuditFileWatcher"

@@ -179,10 +179,10 @@ class EditorHighlightManager(private val project: Project) {
     private fun applyEntryHighlights(entry: Entry, isOwn: Boolean) {
         val settings = WeAuditSettingsState.getInstance()
         val colorHex = when {
-            isOwn && entry.entryTypeEnum == EntryType.Finding -> settings.findingColor
-            isOwn && entry.entryTypeEnum == EntryType.Note    -> settings.noteColor
-            !isOwn && entry.entryTypeEnum == EntryType.Finding-> settings.otherFindingColor
-            else                                               -> settings.otherNoteColor
+            isOwn && entry.entryTypeEnum == EntryType.Finding -> settings.effectiveFindingColor()
+            isOwn && entry.entryTypeEnum == EntryType.Note    -> settings.effectiveNoteColor()
+            !isOwn && entry.entryTypeEnum == EntryType.Finding-> settings.effectiveOtherFindingColor()
+            else                                               -> settings.effectiveOtherNoteColor()
         }
         val layer = if (entry.entryTypeEnum == EntryType.Finding) LAYER_FINDING else LAYER_NOTE
         val attrs = buildAttributes(colorHex)
@@ -202,13 +202,13 @@ class EditorHighlightManager(private val project: Project) {
                 .getInstance().getDocument(vf) ?: return@runReadAction
             val lastLine = (doc.lineCount - 1).coerceAtLeast(0)
             val key   = "audited:${audited.path}"
-            val attrs = buildAttributes(WeAuditSettingsState.getInstance().auditedFileColor)
+            val attrs = buildAttributes(WeAuditSettingsState.getInstance().effectiveAuditedFileColor())
             addHighlighter(vf, 0, lastLine, LAYER_AUDITED, attrs, key)
         }
     }
 
     private fun applyPartialHighlights(partial: PartiallyAuditedFile) {
-        val attrs = buildAttributes(WeAuditSettingsState.getInstance().auditedFileColor)
+        val attrs = buildAttributes(WeAuditSettingsState.getInstance().effectiveAuditedFileColor())
         for (region in partial.regions) {
             val vf  = resolveVirtualFile(region.path) ?: continue
             val key = "partial:${region.path}:${region.startLine}:${region.endLine}"

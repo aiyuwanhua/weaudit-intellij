@@ -1,5 +1,3 @@
-import org.jetbrains.intellij.platform.gradle.TestFrameworkType
-
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.changelog")
@@ -18,9 +16,7 @@ dependencies {
     intellijPlatform {
         // 使用本机安装的 IntelliJ IDEA Ultimate 2026.3，避免下载独立发行版
         local("/Users/wanhua/Applications/IntelliJ IDEA.app/Contents")
-        testFramework(TestFrameworkType.Platform)
-        bundledPlugin("Git4Idea")
-        // 2026.3 起 dvcs API（GitRepository 的父类型等）拆分到 Version Control 插件
+        bundledPlugin("Git4Idea")        // 2026.3 起 dvcs API（GitRepository 的父类型等）拆分到 Version Control 插件
         bundledPlugin("com.intellij.platform.vcs")
     }
 
@@ -38,6 +34,13 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testImplementation("io.mockk:mockk:1.13.12")
 }
+
+// 注意：这里刻意不声明 `testFramework(TestFrameworkType.Platform)`。
+// 2026.3 的 platform test-framework 自带的 JUnit5TestSessionListener 引用了
+// 运行时缺失的 com.intellij.rt 类，插件会把它注入 test 任务 classpath，导致
+// JUnit 启动器崩溃（ServiceConfigurationError）。现有测试全部是不依赖
+// IntelliJ 平台的纯 JUnit 5 单测；将来添加平台集成测试（BaseTestCase 等）
+// 时再加回该声明并解决运行时类缺失问题。
 
 intellijPlatform {
     pluginConfiguration {

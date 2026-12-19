@@ -11,11 +11,13 @@ import javax.swing.UIManager
  * `codeMarker.ts`, which called `updateDecorations()` to rebuild decoration
  * types using the new theme's background colors.
  *
- * In IntelliJ, colors stored as plain hex strings in [WeAuditSettingsState]
- * don't need to change — but if the user uses the default colors, the same
- * light-red background that looks fine on a light theme can become invisible
- * on a dark theme. A full [reapplyAll] after a LAF change ensures
- * [TextAttributes] are rebuilt with the correct resolved colors.
+ * The plugin stores two color sets — light and dark — in
+ * [com.bowiesolutions.weaudit.settings.WeAuditSettingsState]. When
+ * [com.bowiesolutions.weaudit.settings.ColorMode] is `Auto` (the default),
+ * the colors are resolved against the *current* theme at highlight-build
+ * time, so a full [reapplyAll] after a LAF change makes the highlights
+ * switch automatically to the other color set. `Light`/`Dark` modes keep
+ * their forced color set across theme changes.
  *
  * Registration in `plugin.xml`:
  * ```xml
