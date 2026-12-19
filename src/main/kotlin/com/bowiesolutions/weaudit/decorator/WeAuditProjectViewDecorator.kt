@@ -73,7 +73,7 @@ class WeAuditProjectViewDecorator : ProjectViewNodeDecorator {
         data.setAttributesKey(badge.attributesKey)
     }
 
-    override fun decorate(node: PackageDependenciesNode, cellRenderer: ColoredTreeCellRenderer) {
+    override fun decorate(node: PackageDependenciesNode?, cellRenderer: ColoredTreeCellRenderer?) {
         // Not used — we only decorate the Project View, not dependency graphs
     }
 

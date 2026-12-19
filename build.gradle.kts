@@ -16,9 +16,12 @@ kotlin {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2025.1")
+        // 使用本机安装的 IntelliJ IDEA Ultimate 2026.3，避免下载独立发行版
+        local("/Users/wanhua/Applications/IntelliJ IDEA.app/Contents")
         testFramework(TestFrameworkType.Platform)
         bundledPlugin("Git4Idea")
+        // 2026.3 起 dvcs API（GitRepository 的父类型等）拆分到 Version Control 插件
+        bundledPlugin("com.intellij.platform.vcs")
     }
 
     // kotlinx-serialization: compileOnly so the platform's bundled copy is
@@ -42,7 +45,7 @@ intellijPlatform {
         version = project.version.toString()
 
         ideaVersion {
-            sinceBuild = "251"          // IntelliJ 2025.1
+            sinceBuild = "263"          // IntelliJ 2026.3（本地 IDEA）
             untilBuild = provider { null }
         }
 

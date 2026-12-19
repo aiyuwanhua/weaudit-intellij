@@ -216,7 +216,7 @@ class NavigateNextPartialAction : WeAuditAction() {
             .findFileByPath("$basePath/${ref.filePath}") ?: return
 
         val descriptor = OpenFileDescriptor(project, vFile, ref.region.startLine, 0)
-        WriteIntentReadAction.run<RuntimeException> {
+        WriteIntentReadAction.run {
             FileEditorManager.getInstance(project).openTextEditor(descriptor, true)
         }
     }
