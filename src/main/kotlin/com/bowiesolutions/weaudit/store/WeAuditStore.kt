@@ -1,5 +1,6 @@
 package com.bowiesolutions.weaudit.store
 
+import com.intellij.ide.projectView.ProjectView
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.application.ApplicationManager
@@ -249,6 +250,26 @@ class WeAuditStore(private val project: Project) : IWeAuditStore {
 
     private fun notifyChanged() {
         changeListeners.forEach { it() }
+        refreshProjectView()
+    }
+
+    /**
+     * Ask the Project View to rebuild its tree so that
+     * [com.bowiesolutions.weaudit.decorator.WeAuditProjectViewDecorator]
+     * badges (✓ / ~ / !) pick up the new state.
+     *
+     * IntelliJ's `ProjectViewNodeDecorator` is pull-based: the platform only
+     * invokes `decorate()` when the Project View repaints.  Unlike VS Code's
+     * `FileDecorationProvider` (push-based via `onDidChangeFileDecorations`),
+     * there is no decorator change-notification API, so without an explicit
+     * refresh the badges would lag behind store mutations until an unrelated
+     * repaint happened (e.g. clicking in the tree).
+     *
+     * Must be called on the EDT (same requirement as [notifyChanged]).
+     */
+    private fun refreshProjectView() {
+        if (project.isDisposed) return
+        ProjectView.getInstance(project).refresh()
     }
 
     // ── Internals ─────────────────────────────────────────────────────────────
